@@ -64,7 +64,16 @@ ApplicationWindow {
     onSearchChanged: searchTimer.restart()
     Timer { id: searchTimer; interval: 250; onTriggered: app.rebuildLibrary() }
 
+    // Une bibliotheque identique a la precedente (cas habituel de l'actualisation
+    // au demarrage) ne reconstruit pas la liste.
+    property string libraryKey: ""
+    signal libraryReceived()
+
     function fillLibrary(items) {
+        var key = JSON.stringify(items)
+        libraryReceived()
+        if (key === libraryKey) return
+        libraryKey = key
         for (var i = 0; i < items.length; i++) {
             var d = downloads[items[i].asin]
             items[i].dlPhase = d ? d.phase : ""
@@ -287,6 +296,8 @@ ApplicationWindow {
     // Livre choisi dans la voiture mais absent du telephone : telecharge, puis lu.
     property string remoteDownload: ""
     function playFromRemote(asin) {
+        // Demande venue de l'exterieur (D-Bus, MPRIS) : identifiant Audible seulement.
+        if (!/^[A-Za-z0-9]{1,32}$/.test(asin)) return
         remoteRequested = true
         if (!backendReady) { remoteAsin = asin; return }
         remoteDownload = ""

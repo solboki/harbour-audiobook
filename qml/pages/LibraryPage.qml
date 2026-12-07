@@ -53,6 +53,7 @@ Page {
             }
         }
         onLastSyncErrorChanged: if (app.lastSyncError !== "") page.refreshing = false
+        onLibraryReceived: page.refreshing = false
     }
     Connections {
         target: app.library

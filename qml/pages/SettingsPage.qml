@@ -85,6 +85,7 @@ Page {
                     py.call("backend.logout", [], function() {
                         app.loggedIn = false
                         app.library.clear()
+                        app.libraryKey = ""
                         pageStack.clear()
                         pageStack.push(Qt.resolvedUrl("LoginPage.qml"))
                     })

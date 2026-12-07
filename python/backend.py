@@ -5,9 +5,11 @@ Les operations longues (bibliotheque, telechargements, positions) tournent
 dans des fils d'execution separes et repondent par pyotherside.send().
 """
 
+import copy
 import json
 import os
 import queue
+import re
 import shutil
 import site
 import sys
@@ -50,7 +52,7 @@ try:
 except ImportError as e:
     MISSING.append(e.name or "snowcrypt")
 
-VERSION = "0.9.3"
+VERSION = "0.9.4"
 HOME = Path.home()
 # Dossiers accordes par Sailjail : <organisation>/<application>. Les donnees des
 # versions precedentes y sont deplacees par le paquet a l'installation.
@@ -83,6 +85,13 @@ _cancel = set()
 _queued = set()
 _login = {}
 
+# Identifiant Audible d'un livre (ASIN) : lettres et chiffres seulement. Il
+# arrive aussi de l'exterieur (D-Bus, MPRIS) et sert a former des noms de
+# fichiers et des adresses : tout autre caractere est refuse.
+_ASIN = re.compile(r"[A-Za-z0-9]{1,32}\Z")
+# Fichiers de travail d'un telechargement : .<asin>.<extension>.part
+_PART = re.compile(r"\.[A-Za-z0-9]{1,32}\.(aaxc|aax|mp4|m4b)\.part\Z")
+
 
 # --------------------------------------------------------------- outils
 def _read_json(path, default):
@@ -92,12 +101,40 @@ def _read_json(path, default):
         return default
 
 
-def _write_json(path, data):
+def _write_json(path, data, private=False):
+    """Ecriture en deux temps : le fichier reste entier si le telephone s'eteint.
+    Un fichier prive n'est lisible que par l'utilisateur, des sa creation."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600 if private else 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        if private:
+            os.fchmod(f.fileno(), 0o600)
+        f.write(text)
+        if private:
+            f.flush()
+            os.fsync(f.fileno())
     os.replace(tmp, path)
+
+
+def _valid(asin):
+    return isinstance(asin, str) and bool(_ASIN.match(asin))
+
+
+def _check(asin):
+    if not _valid(asin):
+        raise ValueError("Invalid book identifier.")
+    return asin
+
+
+def _names(folder):
+    """Noms des fichiers d'un dossier, en une seule lecture."""
+    try:
+        return set(os.listdir(folder))
+    except OSError:
+        return set()
 
 
 def _err(e):
@@ -116,7 +153,11 @@ def _state():
 
 
 def _book_path(asin):
-    return OUT_DIR / f"{asin}.m4b"
+    return OUT_DIR / f"{_check(asin)}.m4b"
+
+
+def _meta_path(asin):
+    return BOOKS_META / f"{_check(asin)}.json"
 
 
 def _auth():
@@ -126,16 +167,20 @@ def _auth():
 
 def _save_auth(auth):
     with _lock:
-        auth.to_file(AUTH_FILE, encryption=False)
-        os.chmod(AUTH_FILE, 0o600)
+        _write_json(AUTH_FILE, auth.to_dict(), private=True)
 
 
 class _Session:
-    """Client Audible ouvert le temps d'une operation, jeton sauvegarde apres."""
+    """Client Audible ouvert le temps d'une operation. Le fichier de connexion
+    n'est reecrit que si le jeton a ete renouvele pendant l'operation."""
+
+    def __init__(self, timeout=30):
+        self.timeout = timeout
 
     def __enter__(self):
         self.auth = _auth()
-        self.client = audible.Client(auth=self.auth, timeout=30)
+        self.before = copy.deepcopy(self.auth.to_dict())
+        self.client = audible.Client(auth=self.auth, timeout=self.timeout)
         return self
 
     def __exit__(self, *exc):
@@ -143,7 +188,8 @@ class _Session:
             self.client.close()
         finally:
             try:
-                _save_auth(self.auth)
+                if self.auth.to_dict() != self.before:
+                    _save_auth(self.auth)
             except Exception:
                 pass
         return False
@@ -154,6 +200,20 @@ def init():
     DATA.mkdir(parents=True, exist_ok=True)
     COVERS.mkdir(parents=True, exist_ok=True)
     BOOKS_META.mkdir(parents=True, exist_ok=True)
+    # Les donnees (connexion, bibliotheque, positions) ne regardent que l'utilisateur.
+    for path, mode in ((DATA, 0o700), (BOOKS_META, 0o700), (AUTH_FILE, 0o600)):
+        try:
+            os.chmod(path, mode)
+        except OSError:
+            pass
+    # Restes d'un telechargement interrompu par l'arret du telephone : aucun
+    # telechargement n'est en cours au demarrage.
+    for name in _names(OUT_DIR):
+        if _PART.match(name):
+            try:
+                (OUT_DIR / name).unlink()
+            except OSError:
+                pass
     return {
         "version": VERSION,
         "missing": ", ".join(MISSING),
@@ -242,11 +302,16 @@ def _flatten_people(lst):
     return ", ".join(p.get("name", "") for p in (lst or []) if p.get("name"))
 
 
-def _item_view(it, state):
+def _cover_url(it):
+    imgs = it.get("product_images") or {}
+    url = imgs.get("500") or next(iter(imgs.values()), "")
+    return url if isinstance(url, str) and url.startswith("https://") else ""
+
+
+def _item_view(it, state, covers, books):
     asin = it.get("asin", "")
     cover_file = COVERS / f"{asin}.jpg"
-    imgs = it.get("product_images") or {}
-    remote_cover = imgs.get("500") or next(iter(imgs.values()), "")
+    remote_cover = _cover_url(it)
     st = state.get(asin, {})
     runtime = int(it.get("runtime_length_min") or 0)
     progress = 0.0
@@ -271,9 +336,9 @@ def _item_view(it, state):
         "narrators": _flatten_people(it.get("narrators")),
         "series": series,
         "runtime_min": runtime,
-        "cover": str(cover_file) if cover_file.exists() else remote_cover,
+        "cover": str(cover_file) if cover_file.name in covers else remote_cover,
         "remote_cover": remote_cover,
-        "downloaded": _book_path(asin).exists(),
+        "downloaded": f"{asin}.m4b" in books,
         "progress": progress,
         "finished": bool(it.get("is_finished") or st.get("finished")),
         "purchase_date": it.get("purchase_date") or "",
@@ -283,12 +348,36 @@ def _item_view(it, state):
 
 def _library_views(items):
     state = _state()
-    return [_item_view(it, state) for it in items
-            if it.get("content_delivery_type") not in ("PodcastParent",)]
+    covers, books = _names(COVERS), _names(OUT_DIR)
+    return [_item_view(it, state, covers, books) for it in items]
+
+
+# Seuls ces champs d'Audible sont gardes dans library.json (lu aussi par le
+# service de la voiture) : le fichier est dix fois plus petit.
+LIBRARY_KEYS = ("asin", "title", "subtitle", "authors", "narrators", "series",
+                "runtime_length_min", "percent_complete", "is_finished", "purchase_date",
+                "product_images", "content_delivery_type", "category_ladders")
+_library = {"stamp": None, "items": []}
+
+
+def _library_items():
+    """Bibliotheque enregistree, relue seulement quand le fichier a change."""
+    try:
+        stat = LIBRARY_FILE.stat()
+    except OSError:
+        return []
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    if _library["stamp"] != stamp:
+        items = _read_json(LIBRARY_FILE, [])
+        _library["items"] = [it for it in items if isinstance(it, dict)
+                             and _valid(it.get("asin"))
+                             and it.get("content_delivery_type") not in ("PodcastParent",)]
+        _library["stamp"] = stamp
+    return _library["items"]
 
 
 def library_cached():
-    return _library_views(_read_json(LIBRARY_FILE, []))
+    return _library_views(_library_items())
 
 
 def library_refresh():
@@ -336,30 +425,53 @@ def _library_refresh_job():
                 if len(batch) < 200:
                     break
                 page += 1
-        _write_json(LIBRARY_FILE, items)
+        items = [{k: it[k] for k in LIBRARY_KEYS if k in it}
+                 for it in items if isinstance(it, dict)]
+        if items != _read_json(LIBRARY_FILE, None):
+            _write_json(LIBRARY_FILE, items)
+        items = _library_items()
         pyotherside.send("library", _library_views(items))
     except Exception as e:
         pyotherside.send("library_error", _err(e))
         return
-    _fetch_covers(items)
+    # Hors du fil du reseau : les positions n'attendent pas les couvertures.
+    threading.Thread(target=_fetch_covers, args=(items,), daemon=True).start()
+
+
+_covers_lock = threading.Lock()
 
 
 def _fetch_covers(items):
-    with httpx.Client(timeout=20, follow_redirects=True) as c:
-        for it in items:
-            asin = it.get("asin")
-            imgs = it.get("product_images") or {}
-            url = imgs.get("500") or next(iter(imgs.values()), None)
-            dest = COVERS / f"{asin}.jpg"
-            if not url or dest.exists():
-                continue
-            try:
-                r = c.get(url)
-                r.raise_for_status()
-                dest.write_bytes(r.content)
-                pyotherside.send("cover", asin, str(dest))
-            except Exception:
-                continue
+    """Telecharge les couvertures manquantes, quatre a la fois."""
+    if not _covers_lock.acquire(blocking=False):
+        return
+    try:
+        have = _names(COVERS)
+        todo = [(it["asin"], _cover_url(it)) for it in items
+                if f"{it['asin']}.jpg" not in have and _cover_url(it)]
+        if not todo:
+            return
+        with httpx.Client(timeout=20, follow_redirects=True) as c:
+            def fetch(job):
+                asin, url = job
+                dest = COVERS / f"{asin}.jpg"
+                tmp = COVERS / f".{asin}.tmp"
+                try:
+                    r = c.get(url)
+                    r.raise_for_status()
+                    tmp.write_bytes(r.content)
+                    os.replace(tmp, dest)
+                    pyotherside.send("cover", asin, str(dest))
+                except Exception:
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(fetch, todo))
+    finally:
+        _covers_lock.release()
 
 
 # ------------------------------------------------------- telechargement
@@ -383,7 +495,8 @@ def _flatten_chapters(chapters, out=None, depth=0):
         })
         if c.get("chapters"):
             _flatten_chapters(c["chapters"], out, depth + 1)
-    out.sort(key=lambda c: c["start_ms"])
+    if depth == 0:
+        out.sort(key=lambda c: c["start_ms"])
     return out
 
 
@@ -421,6 +534,7 @@ def _request_license(s, asin):
 
 
 def download(asin):
+    _check(asin)
     if asin in _queued:
         return False
     _queued.add(asin)
@@ -454,11 +568,13 @@ def _download_job(asin):
             book["remote_position"] = lph
             drm = cl.get("drm_type", "")
             url = meta["content_url"]["offline_url"]
+            if not str(url).startswith("https://"):
+                raise RuntimeError("Unexpected download address.")
             abytes = None
             if not voucher and drm == "Adrm":
                 from audible.activation_bytes import get_activation_bytes
                 abytes = get_activation_bytes(s.auth)
-        _write_json(BOOKS_META / f"{asin}.json", book)
+        _write_json(_meta_path(asin), book)
 
         ext = ".aaxc" if voucher else (".aax" if drm == "Adrm" else ".mp4")
         raw = OUT_DIR / f".{asin}{ext}.part"
@@ -511,7 +627,7 @@ def _download_job(asin):
 
 
 def is_downloaded(asin):
-    return _book_path(asin).exists()
+    return _valid(asin) and _book_path(asin).exists()
 
 
 def delete_book(asin):
@@ -525,9 +641,10 @@ def delete_book(asin):
 # -------------------------------------------------------------- lecture
 def open_book(asin):
     """Donnees locales du livre ; la position Audible arrive ensuite par evenement."""
-    book = _read_json(BOOKS_META / f"{asin}.json", None)
+    book = _read_json(_meta_path(asin), None)
     st = _state().get(asin, {})
-    item = next((i for i in library_cached() if i["asin"] == asin), {})
+    item = next((_item_view(it, {asin: st}, _names(COVERS), ())
+                 for it in _library_items() if it["asin"] == asin), {})
     result = {
         "asin": asin,
         "path": str(_book_path(asin)),
@@ -557,7 +674,7 @@ def _open_job(asin, need_meta):
                     response_groups="chapter_info, content_reference",
                     quality="High", drm_type="Adrm", chapter_titles_type="Flat")
                 book = _parse_meta(asin, m.get("content_metadata", {}))
-                _write_json(BOOKS_META / f"{asin}.json", book)
+                _write_json(_meta_path(asin), book)
                 pyotherside.send("chapters", asin, book["chapters"], book["duration_ms"])
             if _settings()["sync_enabled"]:
                 remote = _remote_positions(s, [asin]).get(asin)
@@ -616,6 +733,7 @@ def _compare_remote(asin, remote):
 
 
 def save_position(asin, position_ms, duration_ms=0, push=False):
+    _check(asin)
     position_ms = int(position_ms)
     with _lock:
         state = _state()
@@ -638,12 +756,12 @@ def _push_job(asin, position_ms):
         pyotherside.send("sync_error", _err(e))
 
 
-def _push(asin, position_ms):
-    book = _read_json(BOOKS_META / f"{asin}.json", {})
+def _push(asin, position_ms, timeout=30):
+    book = _read_json(_meta_path(asin), {})
     acr = book.get("acr")
     if not acr:
         raise RuntimeError("Unknown content reference (ACR) for this book.")
-    with _Session() as s:
+    with _Session(timeout) as s:
         s.client.put(f"lastpositions/{asin}",
                      body={"acr": acr, "asin": asin, "position_ms": int(position_ms)})
     with _lock:
@@ -658,7 +776,8 @@ def push_now(asin, position_ms, duration_ms=0):
     if not _settings()["sync_enabled"]:
         return True
     try:
-        _push(asin, position_ms)
+        # Delai court : sans reseau, la fermeture ne doit pas trainer.
+        _push(asin, position_ms, timeout=5)
         return True
     except Exception:
         return False
@@ -673,7 +792,7 @@ def sync_library_positions():
 def _sync_library_job():
     if not _settings()["sync_enabled"]:
         return
-    asins = [p.stem for p in OUT_DIR.glob("*.m4b")]
+    asins = [p.stem for p in OUT_DIR.glob("*.m4b") if _valid(p.stem)]
     if not asins:
         return
     try:

@@ -22,7 +22,9 @@ WebViewPage {
         url: page.loginUrl
         onUrlChanged: {
             var u = "" + url
-            if (!page.captured && u.indexOf("openid.oa2.authorization_code") >= 0) {
+            // Le code n'est accepte que sur une page d'Amazon ou d'Audible.
+            if (!page.captured && u.indexOf("openid.oa2.authorization_code") >= 0
+                    && /^https:\/\/([a-z0-9-]+\.)*(amazon|audible)\.(com|ca|co\.uk|com\.au|fr|de|co\.jp|it|in|es|com\.br)\//.test(u)) {
                 page.captured = true
                 page.codeReceived(u)
                 pageStack.pop()

@@ -20,6 +20,7 @@ Sailplay, ce service ne demarre pas et l'application n'en depend pas.
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -94,6 +95,21 @@ TEXT = dict(zip(("progress", "new", "authors", "all", "empty", "none", "download
                 _TEXTS.get(os.environ.get("LANG", "")[:2], _TEXTS["en"])))
 
 _cache = {}
+# Identifiant Audible d'un livre : lettres et chiffres seulement (comme dans
+# l'application). Il sert a former des noms de fichiers.
+_ASIN = re.compile(r"[A-Za-z0-9]{1,32}\Z")
+
+
+def _valid(asin):
+    return isinstance(asin, str) and bool(_ASIN.match(asin))
+
+
+def _listing(folder):
+    """Noms des fichiers d'un dossier, en une seule lecture."""
+    try:
+        return set(os.listdir(folder))
+    except OSError:
+        return set()
 
 
 def _read_json(path, default):
@@ -113,10 +129,9 @@ def _names(lst):
     return [p["name"] for p in (lst or []) if isinstance(p, dict) and p.get("name")]
 
 
-def _cover(asin, it):
-    local = COVERS / (asin + ".jpg")
-    if local.exists():
-        return str(local)
+def _cover(local, it):
+    if local:
+        return local
     images = it.get("product_images") or {}
     remote = images.get("500") or next(iter(images.values()), "")
     ok = (isinstance(remote, str) and remote.startswith("https://") and len(remote) <= 2048
@@ -126,20 +141,21 @@ def _cover(asin, it):
 
 def downloading():
     """Livres dont l'application ecrit le fichier en ce moment (.<asin>.<ext>.part)."""
-    if not BOOKS.is_dir():
-        return set()
-    return {p.name[1:].split(".", 1)[0] for p in BOOKS.glob(".*.part")}
+    return {name[1:].split(".", 1)[0] for name in _listing(BOOKS)
+            if name.startswith(".") and name.endswith(".part")}
 
 
 def library_books(playing="", requested=()):
     """Toute la bibliotheque : les livres presents sur le telephone (ou en cours
     de telechargement) d'abord, puis du plus recemment ecoute au plus ancien."""
-    present = {p.stem for p in BOOKS.glob("*.m4b")} if BOOKS.is_dir() else set()
+    present = {name[:-4] for name in _listing(BOOKS)
+               if name.endswith(".m4b") and _valid(name[:-4])}
     loading = (downloading() | set(requested)) - present
     library = {it.get("asin"): it for it in _read_json(DATA / "library.json", [])
-               if isinstance(it, dict) and it.get("asin")
+               if isinstance(it, dict) and _valid(it.get("asin"))
                and it.get("content_delivery_type") not in ("PodcastParent",)}
     state = _read_json(DATA / "state.json", {})
+    covers = _listing(COVERS)
     books = []
     for asin in present | set(library):
         it = library.get(asin, {})
@@ -176,7 +192,7 @@ def library_books(playing="", requested=()):
             subtitle = TEXT["downloading"]
         elif asin not in present:
             subtitle = TO_DOWNLOAD + subtitle
-        local = COVERS / (asin + ".jpg")
+        local = str(COVERS / (asin + ".jpg")) if asin + ".jpg" in covers else ""
         books.append({
             "asin": asin,
             "title": it.get("title") or asin,
@@ -185,9 +201,9 @@ def library_books(playing="", requested=()):
             "search": " ".join([it.get("title") or "", series] + authors).casefold(),
             "played": float(st.get("updated", 0)),
             "added": str(it.get("purchase_date") or ""),
-            "cover": _cover(asin, it),
+            "cover": _cover(local, it),
             "playback": playback,
-            "local_cover": str(local) if local.exists() else "",
+            "local_cover": local,
             "genres": genres,
             # Un livre en cours de telechargement compte deja comme telecharge.
             "downloaded": asin in present or asin in loading,
@@ -484,7 +500,7 @@ def main():
 
     def select(parameters, invocation):
         asin = str(parameters.get("asin", ""))
-        if not asin or "/" in asin or not any(b["asin"] == asin for b in current_books()):
+        if not _valid(asin) or not any(b["asin"] == asin for b in current_books()):
             raise Fault("NotFound", "book is not in the library")
         if not (BOOKS / (asin + ".m4b")).exists():
             # L'application le telecharge puis le lit ; la page l'annonce des maintenant.

@@ -31,7 +31,7 @@ MprisPlayer {
     metaData.url: app.book && app.book.path ? "file://" + encodeURI(app.book.path) : ""
     // Couverture affichee sur l'ecran verrouille et dans les commandes multimedias.
     metaData.artUrl: !app.book || !app.book.cover ? ""
-                     : (app.book.cover.indexOf("http") === 0 ? app.book.cover
+                     : (app.book.cover.indexOf("https://") === 0 ? app.book.cover
                                                              : "file://" + app.book.cover)
     // La voiture (Sailplay) et l'ecran verrouille travaillent sur le chapitre en
     // cours : duree et position sont celles du chapitre, et le changement de
@@ -64,7 +64,8 @@ MprisPlayer {
     // un livre sur l'ecran de la voiture (bouton Parcourir).
     onOpenUriRequested: {
         var name = ("" + uri).split("/").pop()
-        if (name.slice(-4) === ".m4b") app.playFromRemote(decodeURIComponent(name.slice(0, -4)))
+        if (name.slice(-4) !== ".m4b") return
+        try { app.playFromRemote(decodeURIComponent(name.slice(0, -4))) } catch (e) { }
     }
 
     onPlayRequested: app.play()

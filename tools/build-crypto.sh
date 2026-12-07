@@ -19,9 +19,13 @@ case "$ARCH" in
   *) echo "architecture inconnue : $ARCH" >&2; exit 1 ;;
 esac
 mkdir -p "$OUT"
-docker run --rm --platform "$PLATFORM" -v "$(cd "$OUT" && pwd):/out" python:3.11-buster sh -ec '
+# Empreinte attendue des sources, verifiee avant la compilation.
+SHA=$(grep ' pycryptodome-4.4.0.tar.gz$' "$(dirname "$0")/vendor.sha256" | cut -d' ' -f1)
+[ -n "$SHA" ] || { echo "empreinte de pycryptodome absente de vendor.sha256" >&2; exit 1; }
+docker run --rm --platform "$PLATFORM" -e "SHA=$SHA" -v "$(cd "$OUT" && pwd):/out" python:3.11-buster sh -ec '
   cd /tmp
   pip download -q --no-deps --no-binary=:all: pycryptodome==4.4.0 -d src
+  echo "$SHA  src/pycryptodome-4.4.0.tar.gz" | sha256sum -c - >/dev/null
   tar xzf src/pycryptodome-4.4.0.tar.gz
   sed -i "s|return (uint64_t)_xgetbv(0);|uint32_t lo, hi; __asm__ volatile (\"xgetbv\" : \"=a\" (lo), \"=d\" (hi) : \"c\" (0)); return ((uint64_t)hi << 32) \| lo;|" pycryptodome-4.4.0/src/cpuid.c
   grep -n "xgetbv" pycryptodome-4.4.0/src/cpuid.c

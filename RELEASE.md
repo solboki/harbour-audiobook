@@ -1,4 +1,22 @@
-## Audiobook 0.9.3
+## Audiobook 0.9.4
+
+### Security review
+
+- Book identifiers received from outside the app (D-Bus, MPRIS, the car screen) are now checked before they are used in file names and Audible addresses.
+- The sign-in file is written in one step and is private from its creation; it is no longer rewritten after every exchange with Audible, only when the token was renewed. The data folder is private to the user.
+- The sign-in page only accepts the authorization code from an Amazon or Audible address, and covers and books are only fetched over HTTPS.
+- The installation script, which runs as root, no longer follows symbolic links in the user's folders.
+- Build: every bundled Python module is checked against a recorded SHA-256 checksum, GitHub Actions are pinned to exact commits, and only the release job may write to the repository.
+
+### Faster
+
+- The library file keeps only the fields the app uses (about ten times smaller) and is read once, not at every step.
+- Refreshing the library at startup no longer rebuilds the list when nothing changed.
+- Missing covers are fetched four at a time, without holding back position sync.
+- Leftovers of a download interrupted by a power loss are removed at startup, so the car screen no longer shows such a book as downloading.
+- Closing the app without network no longer waits up to 30 seconds.
+
+## Also new since 0.9.2 (from 0.9.3)
 
 ### New: the whole library on the car screen, with covers, playback status and tabs
 
@@ -25,7 +43,7 @@ Native Sailfish library, background download, player with chapters, speed and sl
 ### Installation
 
 ```
-devel-su pkcon install-local harbour-audiobook-0.9.3-1.<arch>.rpm
+devel-su pkcon install-local harbour-audiobook-0.9.4-1.<arch>.rpm
 ```
 
 All the Python modules the app needs are bundled. Requires Sailfish OS 5. Packages are provided for `aarch64`, `armv7hl` and `i486`: pick the one matching `uname -m` on your device (`armv7l` means `armv7hl`).

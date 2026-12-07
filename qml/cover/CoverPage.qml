@@ -6,8 +6,11 @@ CoverBackground {
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         opacity: 0.35
+        asynchronous: true
+        sourceSize.width: width
+        sourceSize.height: height
         source: app.book && app.book.cover
-                ? (app.book.cover.indexOf("http") === 0 ? app.book.cover : "file://" + app.book.cover)
+                ? (app.book.cover.indexOf("https://") === 0 ? app.book.cover : "file://" + app.book.cover)
                 : ""
     }
 

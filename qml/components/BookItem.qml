@@ -22,7 +22,7 @@ ListItem {
         width: Theme.itemSizeLarge
         height: width
         fillMode: Image.PreserveAspectCrop
-        source: model.cover ? (model.cover.indexOf("http") === 0 ? model.cover
+        source: model.cover ? (model.cover.indexOf("https://") === 0 ? model.cover
                                                                : "file://" + model.cover) : ""
         asynchronous: true
         sourceSize.width: width

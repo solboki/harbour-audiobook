@@ -8,6 +8,9 @@
 # officielle est telechargee. Pour armv7hl et i486, il n'en existe pas : il
 # faut fournir dans CRYPTO_WHEEL le chemin d'un paquet compile par
 # tools/build-crypto.sh.
+#
+# Chaque fichier telecharge doit avoir l'empreinte SHA-256 notee dans
+# tools/vendor.sha256 (a mettre a jour quand une version change).
 set -e
 ARCH="${1:-aarch64}"
 cd "$(dirname "$0")/.."
@@ -26,6 +29,11 @@ else
   exit 1
 fi
 pip download -q --no-deps --no-binary=:all: -d build-vendor/src pbkdf2==1.3 pyaes==1.6.1
+for f in build-vendor/whl/* build-vendor/src/*; do
+  [ "$f" = "build-vendor/whl/$(basename "${CRYPTO_WHEEL:-}")" ] && continue  # compile sur place
+  grep -qxF "$(sha256sum "$f" | cut -d' ' -f1)  $(basename "$f")" tools/vendor.sha256 \
+    || { echo "empreinte inattendue : $(basename "$f")" >&2; exit 1; }
+done
 for w in build-vendor/whl/*.whl; do python3 -m zipfile -e "$w" lib/; done
 for t in build-vendor/src/*.tar.gz; do tar xzf "$t" -C build-vendor/src; done
 cp build-vendor/src/pbkdf2-1.3/pbkdf2.py lib/

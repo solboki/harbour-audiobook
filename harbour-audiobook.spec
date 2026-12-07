@@ -1,5 +1,5 @@
 Name:       harbour-audiobook
-Version:    0.9.3
+Version:    0.9.4
 Release:    1
 Summary:    Audiobook, client natif pour Audible sur Sailfish OS
 License:    AGPL-3.0-or-later
@@ -46,16 +46,24 @@ done
 # Les versions 0.9 et suivantes vivent dans le bac a sable Sailjail, qui ne
 # donne acces qu'aux dossiers <organisation>/<application>. On y deplace les
 # donnees des versions precedentes (connexion, positions, chapitres, couvertures).
+# Ce script tourne en root dans des dossiers que l'utilisateur controle : il
+# ne suit aucun lien symbolique et ne change le proprietaire que du dossier
+# qu'il vient de creer (le deplacement conserve celui des donnees).
 for home in /home/*; do
-  [ -d "$home" ] || continue
+  [ -d "$home" ] && [ ! -L "$home" ] || continue
   owner=$(stat -c %U "$home")
   for kind in .local/share .cache; do
-    old="$home/$kind/harbour-audiobook"
-    new="$home/$kind/org.solboki/harbour-audiobook"
+    base="$home/$kind"
+    old="$base/harbour-audiobook"
+    org="$base/org.solboki"
+    new="$org/harbour-audiobook"
+    [ -L "$home/.local" ] || [ -L "$base" ] || [ -L "$old" ] || [ -L "$org" ] && continue
     if [ -d "$old" ] && [ ! -e "$new" ]; then
-      mkdir -p "$home/$kind/org.solboki"
+      if [ ! -e "$org" ]; then
+        mkdir "$org" || continue
+        chown -h "$owner:" "$org" 2>/dev/null || true
+      fi
       mv "$old" "$new"
-      chown -R "$owner:" "$home/$kind/org.solboki" 2>/dev/null || true
     fi
   done
 done

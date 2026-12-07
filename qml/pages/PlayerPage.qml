@@ -47,9 +47,11 @@ Page {
                 height: width
                 fillMode: Image.PreserveAspectFit
                 source: app.book && app.book.cover
-                        ? (app.book.cover.indexOf("http") === 0 ? app.book.cover
+                        ? (app.book.cover.indexOf("https://") === 0 ? app.book.cover
                                                                 : "file://" + app.book.cover) : ""
+                asynchronous: true
                 sourceSize.width: width
+                sourceSize.height: height
             }
 
             // position proposee par Audible
