@@ -36,7 +36,12 @@ sync with the official Audible apps on your other devices.
 
 ## Installation
 
-Download the RPM from the releases page and install it:
+With [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), add
+`https://github.com/solboki/harbour-audiobook`: Harpoon installs the package
+matching your phone and follows its updates.
+
+Or download the RPM from the [releases page](https://github.com/solboki/harbour-audiobook/releases)
+and install it:
 
 ```bash
 devel-su pkcon install-local harbour-audiobook-0.9.4-1.<arch>.rpm
@@ -51,6 +56,10 @@ one matching `uname -m` on your device (`armv7l` means `armv7hl`).
 The app runs in the Sailjail sandbox with the Internet, Audio, Music and
 WebView permissions. Its data lives in `~/.local/share/org.solboki/harbour-audiobook`;
 data from versions before 0.9 is moved there on installation.
+
+To uninstall: long press on the icon in the app grid, Harpoon, or
+`devel-su pkcon remove harbour-audiobook`. Your books in `~/Music/Audible` are
+kept.
 
 ## Building
 
@@ -104,7 +113,10 @@ synchronisant la position d'écoute avec les applications officielles d'Audible
 sur vos autres appareils.
 
 Le paquet RPM embarque tous les modules Python nécessaires : il s'installe
-seul, sans étape préalable.
+seul, sans étape préalable. Avec
+[Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), ajoutez
+`https://github.com/solboki/harbour-audiobook` pour l'installer et suivre ses
+mises à jour.
 
 L'application n'est pas officielle et n'a aucun lien avec Audible ni Amazon.
 Elle n'accède qu'aux livres achetés sur votre propre compte.
