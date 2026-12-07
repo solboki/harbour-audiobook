@@ -36,9 +36,11 @@ sync with the official Audible apps on your other devices.
 
 ## Installation
 
-With [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), add
-`https://github.com/solboki/harbour-audiobook`: Harpoon installs the package
-matching your phone and follows its updates.
+[![Add to Harpoon](add-to-harpoon.png)](https://github.com/JuhaniLehtimaeki/Harpoon)
+
+With [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), scan this code
+(or add `https://github.com/solboki/harbour-audiobook`): Harpoon installs the
+package matching your phone and follows its updates.
 
 Or download the RPM from the [releases page](https://github.com/solboki/harbour-audiobook/releases)
 and install it:
