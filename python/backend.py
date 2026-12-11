@@ -52,7 +52,7 @@ try:
 except ImportError as e:
     MISSING.append(e.name or "snowcrypt")
 
-VERSION = "0.9.4"
+VERSION = "0.9.5"
 HOME = Path.home()
 # Dossiers accordes par Sailjail : <organisation>/<application>. Les donnees des
 # versions precedentes y sont deplacees par le paquet a l'installation.

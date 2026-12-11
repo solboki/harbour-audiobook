@@ -35,7 +35,7 @@ CoverBackground {
             font.pixelSize: Theme.fontSizeExtraSmall
             color: Theme.secondaryColor
             visible: app.book !== null
-            text: app.book ? app.fmt(player.position) : ""
+            text: app.book ? app.fmt(app.shownMs) : ""
         }
         Label {
             width: parent.width

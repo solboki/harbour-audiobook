@@ -111,8 +111,8 @@ Page {
                 valueText: app.fmt(value) + " / " + app.fmt(page.chapLen)
                 onPressedChanged: if (!pressed) app.seekTo(page.chapStart + value)
                 function sync() {
-                    if (!pressed) value = Math.max(0, Math.min(page.chapLen,
-                                                               player.position - page.chapStart))
+                    if (!pressed && !app.reloading)
+                        value = Math.max(0, Math.min(page.chapLen, player.position - page.chapStart))
                 }
                 Component.onCompleted: sync()
                 Connections {
@@ -128,8 +128,8 @@ Page {
                 text: {
                     var t = app.totalMs()
                     if (t <= 0) return " "
-                    var rest = (t - player.position) / app.speed
-                    return qsTr("%1 % · %2 left").arg(Math.round(100 * player.position / t)).arg(app.fmt(rest))
+                    var rest = (t - app.shownMs) / app.speed
+                    return qsTr("%1 % · %2 left").arg(Math.round(100 * app.shownMs / t)).arg(app.fmt(rest))
                            + (app.speed !== 1.0 ? qsTr(" at %1").arg(page.speedLabel(app.speed)) : "")
                 }
             }

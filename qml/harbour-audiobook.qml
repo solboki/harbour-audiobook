@@ -173,20 +173,47 @@ ApplicationWindow {
             if (autoplay) player.play()
         })
     }
-    function play() { if (book) player.play() }
+    // Apres une pause, la lecture reprend sur un flux audio neuf. Quand la
+    // sortie utilisee disparait (voiture, Bluetooth), PulseAudio peut laisser
+    // le flux en pause sur une sortie muette et ne le deplace plus ensuite :
+    // seul un flux neuf est place sur la sortie en service.
+    property real pausedAt: 0          // heure de la derniere pause (ms)
+    property bool reloading: false     // flux en cours de recreation
+    property int heldMs: 0             // position gardee pendant la recreation
+    readonly property int shownMs: reloading ? heldMs : player.position
+    Timer { id: reloadGuard; interval: 5000; onTriggered: app.reloading = false }
+
+    function play() {
+        if (!book) return
+        if (player.playbackState === Audio.PausedState && pausedAt > 0
+                && Date.now() - pausedAt > 3000) {
+            var source = player.source
+            heldMs = positionMs()
+            reloading = true
+            reloadGuard.restart()
+            player.stop()
+            player.source = ""      // ferme le flux ; stop() seul le garde ouvert
+            player.source = source
+            pendingSeek = heldMs
+        }
+        player.play()
+    }
     function pause() { if (book) player.pause() }
     function toggle() { if (playing) pause(); else play() }
     function seekTo(ms) {
         ms = Math.max(0, Math.min(ms, totalMs() - 1000))
+        if (reloading) heldMs = ms
         if (player.status === Audio.Loaded || player.status === Audio.Buffered
                 || player.status === Audio.Buffering || player.status === Audio.EndOfMedia)
             player.seek(ms)
         else
             pendingSeek = ms
     }
-    function skip(deltaMs) { seekTo(player.position + deltaMs) }
+    function skip(deltaMs) { seekTo(positionMs() + deltaMs) }
     function totalMs() { return durationMs > 0 ? durationMs : player.duration }
-    function positionMs() { return pendingSeek >= 0 ? pendingSeek : player.position }
+    function positionMs() {
+        return pendingSeek >= 0 ? pendingSeek : (reloading ? heldMs : player.position)
+    }
 
     function chapterAt(ms) {
         var idx = -1
@@ -205,7 +232,7 @@ ApplicationWindow {
     function previousChapter() {
         var i = chapterIndex
         // plus de 5 s dans le chapitre : retour a son debut
-        if (i >= 0 && player.position - chapterStart(i) > 5000) seekTo(chapterStart(i))
+        if (i >= 0 && positionMs() - chapterStart(i) > 5000) seekTo(chapterStart(i))
         else if (i > 0) seekTo(chapterStart(i - 1))
         else seekTo(0)
     }
@@ -214,7 +241,7 @@ ApplicationWindow {
     }
 
     function savePosition(push) {
-        if (!book || player.position <= 0) return
+        if (!book || reloading || player.position <= 0) return
         py.call("backend.save_position", [book.asin, player.position, totalMs(), push])
         var t = totalMs()
         if (t > 0) setItem(book.asin, { progress: player.position / t })
@@ -248,13 +275,17 @@ ApplicationWindow {
         autoLoad: true
         playbackRate: app.speed
         onStatusChanged: {
-            if ((status === Audio.Loaded || status === Audio.Buffered) && app.pendingSeek > 0) {
-                seek(app.pendingSeek)
+            if ((status === Audio.Loaded || status === Audio.Buffered) && app.pendingSeek >= 0) {
+                if (app.pendingSeek > 0) seek(app.pendingSeek)
                 app.pendingSeek = -1
             }
             if (status === Audio.EndOfMedia) app.savePosition(true)
         }
         onPositionChanged: {
+            if (app.reloading) {   // la position repasse par zero avant le repositionnement
+                if (Math.abs(position - app.heldMs) > 5000) return
+                app.reloading = false
+            }
             var c = app.chapterAt(position)
             if (c !== app.chapterIndex) {
                 if (app.sleepMode === -1 && app.chapterIndex >= 0 && c === app.chapterIndex + 1
@@ -266,7 +297,10 @@ ApplicationWindow {
             }
         }
         onPlaybackStateChanged: {
-            if (playbackState === Audio.PausedState) app.savePosition(true)
+            if (playbackState === Audio.PausedState) {
+                app.pausedAt = Date.now()
+                app.savePosition(true)
+            }
         }
         onDurationChanged: if (app.durationMs <= 0) app.durationMs = duration
     }
@@ -386,7 +420,7 @@ ApplicationWindow {
     }
 
     Component.onDestruction: {
-        if (book && player.position > 0)
-            py.call_sync("backend.push_now", [book.asin, player.position, totalMs()])
+        if (book && positionMs() > 0)
+            py.call_sync("backend.push_now", [book.asin, positionMs(), totalMs()])
     }
 }
