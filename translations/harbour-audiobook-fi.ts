@@ -349,6 +349,10 @@
         <translation>Luvut</translation>
     </message>
     <message>
+        <source>Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.</source>
+        <translation>Audible-kirjautuminen on vanhentunut: sijaintiasi ei enää synkronoida. Napauta tästä ja kirjaudu sitten ulos ja uudelleen sisään.</translation>
+    </message>
+    <message>
         <source>Audible reports a more recent position: %1</source>
         <translation>Audible ilmoittaa uudemman kohdan: %1</translation>
     </message>
@@ -485,6 +489,10 @@
 </context>
 <context>
     <name>backend</name>
+    <message>
+        <source>Audible sign-in has expired. Sign out and sign in again in Settings.</source>
+        <translation>Audible-kirjautuminen on vanhentunut. Kirjaudu ulos ja uudelleen sisään asetuksissa.</translation>
+    </message>
     <message>
         <source>No login in progress.</source>
         <translation>Kirjautuminen ei ole käynnissä.</translation>

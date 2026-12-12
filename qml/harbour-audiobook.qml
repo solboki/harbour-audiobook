@@ -24,6 +24,7 @@ ApplicationWindow {
     property var proposal: null        // position Audible proposee {position_ms, ts}
     property var downloads: ({})       // asin -> {phase, fraction}
     property string lastSyncError: ""
+    property bool authExpired: false   // Amazon a retire l'appareil du compte
     property bool playing: player.playbackState === Audio.PlayingState
     property int pendingSeek: -1
     property bool storeVisited: false
@@ -405,6 +406,7 @@ ApplicationWindow {
             })
             setHandler("sync_error", function(msg) { app.lastSyncError = qsTranslate("backend", msg) })
             setHandler("pushed", function(asin, pos) { app.lastSyncError = "" })
+            setHandler("auth_expired", function(lost) { app.authExpired = lost })
 
             importModule("backend", function() {
                 call("backend.init", [], function(r) {

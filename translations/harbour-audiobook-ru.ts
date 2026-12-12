@@ -349,6 +349,10 @@
         <translation>Главы</translation>
     </message>
     <message>
+        <source>Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.</source>
+        <translation>Вход в Audible истёк: позиция больше не синхронизируется. Нажмите здесь, затем выйдите и войдите снова.</translation>
+    </message>
+    <message>
         <source>Audible reports a more recent position: %1</source>
         <translation>Audible сообщает более позднюю позицию: %1</translation>
     </message>
@@ -485,6 +489,10 @@
 </context>
 <context>
     <name>backend</name>
+    <message>
+        <source>Audible sign-in has expired. Sign out and sign in again in Settings.</source>
+        <translation>Вход в Audible истёк. Выйдите и войдите снова в настройках.</translation>
+    </message>
     <message>
         <source>No login in progress.</source>
         <translation>Вход не выполняется.</translation>

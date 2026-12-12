@@ -349,6 +349,10 @@
         <translation>Chapitres</translation>
     </message>
     <message>
+        <source>Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.</source>
+        <translation>La connexion à Audible a expiré : votre position n'est plus synchronisée. Touchez ici, puis déconnectez-vous et reconnectez-vous.</translation>
+    </message>
+    <message>
         <source>Audible reports a more recent position: %1</source>
         <translation>Audible indique une position plus récente : %1</translation>
     </message>
@@ -485,6 +489,10 @@
 </context>
 <context>
     <name>backend</name>
+    <message>
+        <source>Audible sign-in has expired. Sign out and sign in again in Settings.</source>
+        <translation>La connexion à Audible a expiré. Déconnectez-vous puis reconnectez-vous dans les paramètres.</translation>
+    </message>
     <message>
         <source>No login in progress.</source>
         <translation>Aucune connexion en cours.</translation>

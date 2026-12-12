@@ -52,7 +52,7 @@ try:
 except ImportError as e:
     MISSING.append(e.name or "snowcrypt")
 
-VERSION = "0.9.5"
+VERSION = "0.9.6"
 HOME = Path.home()
 # Dossiers accordes par Sailjail : <organisation>/<application>. Les donnees des
 # versions precedentes y sont deplacees par le paquet a l'installation.
@@ -137,9 +137,40 @@ def _names(folder):
         return set()
 
 
+# Amazon peut retirer l'appareil du compte (mot de passe change, deconnexion de
+# tous les appareils) : toutes les demandes sont alors refusees et seule une
+# nouvelle connexion repare. L'application l'annonce au lieu d'echouer en silence.
+AUTH_EXPIRED = "Audible sign-in has expired. Sign out and sign in again in Settings."
+_auth_lost = {"value": False}
+
+
+def _registration_lost():
+    """Vrai si Amazon refuse aussi de renouveler le jeton : un refus isole
+    (livre non autorise, par exemple) ne suffit pas a conclure."""
+    try:
+        _auth().refresh_access_token(force=True)
+        return False
+    except httpx.HTTPStatusError as e:
+        return e.response.status_code in (400, 401, 403)
+    except Exception:
+        return False   # pas de reseau, fichier absent : on ne sait pas
+
+
 def _err(e):
+    if not MISSING and isinstance(e, audible.exceptions.Unauthorized):
+        if _auth_lost["value"] or _registration_lost():
+            if not _auth_lost["value"]:
+                _auth_lost["value"] = True
+                pyotherside.send("auth_expired", True)
+            return AUTH_EXPIRED
     msg = str(e) or e.__class__.__name__
     return msg[:300]
+
+
+def _auth_restored():
+    if _auth_lost["value"]:
+        _auth_lost["value"] = False
+    pyotherside.send("auth_expired", False)
 
 
 def _settings():
@@ -259,6 +290,7 @@ def login_start(locale):
             DATA.mkdir(parents=True, exist_ok=True)
             _save_auth(auth)
             _login["result"] = {"ok": True}
+            _auth_restored()
         except Exception as e:
             _login["result"] = {"ok": False, "error": _err(e)}
             url_q.put(None)
@@ -294,6 +326,7 @@ def logout():
             p.unlink()
         except FileNotFoundError:
             pass
+    _auth_restored()
     return True
 
 

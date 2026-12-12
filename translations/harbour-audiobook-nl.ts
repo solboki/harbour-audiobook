@@ -349,6 +349,10 @@
         <translation>Hoofdstukken</translation>
     </message>
     <message>
+        <source>Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.</source>
+        <translation>De Audible-aanmelding is verlopen: je positie wordt niet meer gesynchroniseerd. Tik hier, meld je daarna af en weer aan.</translation>
+    </message>
+    <message>
         <source>Audible reports a more recent position: %1</source>
         <translation>Audible meldt een recentere positie: %1</translation>
     </message>
@@ -485,6 +489,10 @@
 </context>
 <context>
     <name>backend</name>
+    <message>
+        <source>Audible sign-in has expired. Sign out and sign in again in Settings.</source>
+        <translation>De Audible-aanmelding is verlopen. Meld je af en weer aan in Instellingen.</translation>
+    </message>
     <message>
         <source>No login in progress.</source>
         <translation>Geen aanmelding bezig.</translation>

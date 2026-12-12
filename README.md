@@ -46,7 +46,7 @@ Or download the RPM from the [releases page](https://github.com/solboki/harbour-
 and install it:
 
 ```bash
-devel-su pkcon install-local harbour-audiobook-0.9.5-1.<arch>.rpm
+devel-su pkcon install-local harbour-audiobook-0.9.6-1.<arch>.rpm
 ```
 
 The Python modules the app needs (audible, snowcrypt and their dependencies)

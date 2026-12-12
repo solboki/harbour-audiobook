@@ -54,6 +54,28 @@ Page {
                 sourceSize.height: height
             }
 
+            // connexion retiree par Amazon : plus aucune synchronisation
+            BackgroundItem {
+                visible: app.authExpired
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                height: visible ? expiredLabel.height + 2 * Theme.paddingMedium : 0
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.paddingSmall
+                    color: Theme.rgba(Theme.errorColor, 0.2)
+                }
+                Label {
+                    id: expiredLabel
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Theme.paddingMedium
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    text: qsTr("Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.")
+                }
+            }
+
             // position proposee par Audible
             Rectangle {
                 visible: app.proposal !== null

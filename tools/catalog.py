@@ -5,6 +5,16 @@ Ordre des colonnes : fr, de, es, it, nl, sv, fi, pl, ru."""
 LANGS = ["fr", "de", "es", "it", "nl", "sv", "fi", "pl", "ru"]
 
 T = {
+"Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.": [
+  "La connexion à Audible a expiré : votre position n'est plus synchronisée. Touchez ici, puis déconnectez-vous et reconnectez-vous.",
+  "Die Audible-Anmeldung ist abgelaufen: Ihre Position wird nicht mehr synchronisiert. Tippen Sie hier, melden Sie sich dann ab und wieder an.",
+  "El inicio de sesión de Audible ha caducado: tu posición ya no se sincroniza. Toca aquí, luego cierra sesión y vuelve a iniciarla.",
+  "L'accesso ad Audible è scaduto: la tua posizione non viene più sincronizzata. Tocca qui, poi esci e accedi di nuovo.",
+  "De Audible-aanmelding is verlopen: je positie wordt niet meer gesynchroniseerd. Tik hier, meld je daarna af en weer aan.",
+  "Audible-inloggningen har gått ut: din position synkroniseras inte längre. Tryck här, logga sedan ut och in igen.",
+  "Audible-kirjautuminen on vanhentunut: sijaintiasi ei enää synkronoida. Napauta tästä ja kirjaudu sitten ulos ja uudelleen sisään.",
+  "Logowanie do Audible wygasło: pozycja nie jest już synchronizowana. Dotknij tutaj, a potem wyloguj się i zaloguj ponownie.",
+  "Вход в Audible истёк: позиция больше не синхронизируется. Нажмите здесь, затем выйдите и войдите снова."],
 "Queued…": ["En attente…", "In Warteschlange…", "En cola…", "In coda…", "In wachtrij…", "I kö…", "Jonossa…", "W kolejce…", "В очереди…"],
 "Requesting license…": ["Demande de licence…", "Lizenz wird angefordert…", "Solicitando licencia…", "Richiesta della licenza…", "Licentie aanvragen…", "Begär licens…", "Pyydetään lisenssiä…", "Pobieranie licencji…", "Запрос лицензии…"],
 "Downloading %1 %": ["Téléchargement %1 %", "Herunterladen %1 %", "Descargando %1 %", "Download %1 %", "Downloaden %1 %", "Hämtar %1 %", "Ladataan %1 %", "Pobieranie %1 %", "Загрузка %1 %"],
@@ -178,6 +188,16 @@ T = {
 
 # Messages du moteur Python, traduits par qsTranslate("backend", ...)
 BACKEND = {
+"Audible sign-in has expired. Sign out and sign in again in Settings.": [
+  "La connexion à Audible a expiré. Déconnectez-vous puis reconnectez-vous dans les paramètres.",
+  "Die Audible-Anmeldung ist abgelaufen. Melden Sie sich in den Einstellungen ab und wieder an.",
+  "El inicio de sesión de Audible ha caducado. Cierra sesión y vuelve a iniciarla en Ajustes.",
+  "L'accesso ad Audible è scaduto. Esci e accedi di nuovo dalle Impostazioni.",
+  "De Audible-aanmelding is verlopen. Meld je af en weer aan in Instellingen.",
+  "Audible-inloggningen har gått ut. Logga ut och logga in igen i Inställningar.",
+  "Audible-kirjautuminen on vanhentunut. Kirjaudu ulos ja uudelleen sisään asetuksissa.",
+  "Logowanie do Audible wygasło. Wyloguj się i zaloguj ponownie w Ustawieniach.",
+  "Вход в Audible истёк. Выйдите и войдите снова в настройках."],
 "No login in progress.": ["Aucune connexion en cours.", "Keine Anmeldung im Gange.", "No hay ningún inicio de sesión en curso.", "Nessun accesso in corso.", "Geen aanmelding bezig.", "Ingen inloggning pågår.", "Kirjautuminen ei ole käynnissä.", "Brak trwającego logowania.", "Вход не выполняется."],
 "This address does not contain the authorization code. Copy the address of the “not found” page.": [
   "Cette adresse ne contient pas le code d'autorisation. Copiez l'adresse de la page « introuvable ».",
