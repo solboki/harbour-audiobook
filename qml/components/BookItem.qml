@@ -107,10 +107,12 @@ ListItem {
                 enabled: !(app.book && app.book.asin === model.asin)
                 text: qsTr("Delete from phone")
                 onClicked: {
-                    var asin = model.asin
+                    // Le delegue peut etre recree pendant le compte a rebours :
+                    // la fonction ne garde que des references locales.
+                    var asin = model.asin, backend = py, main = app
                     item.remorseDelete(function() {
-                        py.call("backend.delete_book", [asin], function() {
-                            app.setItem(asin, { downloaded: false })
+                        backend.call("backend.delete_book", [asin], function() {
+                            main.setItem(asin, { downloaded: false })
                         })
                     })
                 }

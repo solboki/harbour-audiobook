@@ -1,8 +1,8 @@
-## Audiobook 0.9.6
+## Audiobook 0.9.7
 
-### New: a clear warning when the Audible sign-in has expired
+### Fixed: "Delete from phone" did nothing
 
-Amazon can remove the phone from your account (password change, "sign out of all devices", device removed from the account). Until now the app kept playing while position sync silently stopped working in both directions, and the only hint was a raw error on the library page. The player page now shows a warning, and the library page a plain message: sign out and sign in again in Settings. Your downloaded books and local positions are kept.
+After the countdown, the book stayed on the phone and was still listed as downloaded. The removal now goes through.
 
 ### Reminder of the main features
 
@@ -11,7 +11,7 @@ Native Sailfish library, background download, player with chapters, speed and sl
 ### Installation
 
 ```
-devel-su pkcon install-local harbour-audiobook-0.9.6-1.<arch>.rpm
+devel-su pkcon install-local harbour-audiobook-0.9.7-1.<arch>.rpm
 ```
 
 All the Python modules the app needs are bundled. Requires Sailfish OS 5. Packages are provided for `aarch64`, `armv7hl` and `i486`: pick the one matching `uname -m` on your device (`armv7l` means `armv7hl`).
