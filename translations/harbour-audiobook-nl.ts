@@ -412,6 +412,14 @@
         <translation>Verstuurt de positie bij pauzeren, elke minuut tijdens het luisteren en bij afsluiten. Stelt de positie van een ander apparaat voor als die recenter is.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Pauzeren wanneer het volume op nul staat</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Pauzeert het afspelen na drie minuten met het volume op nul.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Bij opstarten</translation>
     </message>

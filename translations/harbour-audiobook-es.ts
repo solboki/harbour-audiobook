@@ -412,6 +412,14 @@
         <translation>Envía la posición al pausar, cada minuto durante la escucha y al cerrar. Propone la posición de otro dispositivo cuando es más reciente.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Pausar cuando el volumen está a cero</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Pausa la reproducción tras tres minutos con el volumen a cero.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Al iniciar</translation>
     </message>

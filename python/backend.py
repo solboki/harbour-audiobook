@@ -8,6 +8,7 @@ dans des fils d'execution separes et repondent par pyotherside.send().
 import copy
 import json
 import os
+import subprocess
 import queue
 import re
 import shutil
@@ -52,7 +53,7 @@ try:
 except ImportError as e:
     MISSING.append(e.name or "snowcrypt")
 
-VERSION = "0.9.7"
+VERSION = "0.9.8"
 HOME = Path.home()
 # Dossiers accordes par Sailjail : <organisation>/<application>. Les donnees des
 # versions precedentes y sont deplacees par le paquet a l'installation.
@@ -74,6 +75,7 @@ DEFAULT_SETTINGS = {
     "sort_mode": "device",    # "device" ou "author"
     "last_asin": "",
     "browser": "internal",    # "internal" ou "external"
+    "pause_when_muted": True,
 }
 
 # Un seul fil pour le reseau « leger » (bibliotheque, positions) et un seul
@@ -268,6 +270,20 @@ def set_setting(key, value):
     s[key] = value
     _write_json(SETTINGS_FILE, s)
     return s
+
+
+def media_volume():
+    """Cran du volume en cours (0 = muet), ou -1 s'il est inconnu."""
+    sock = f"/run/user/{os.getuid()}/pulse/dbus-socket"
+    try:
+        out = subprocess.run(
+            ["dbus-send", f"--peer=unix:path={sock}", "--print-reply",
+             "/com/meego/mainvolume2", "org.freedesktop.DBus.Properties.Get",
+             "string:com.Meego.MainVolume2", "string:CurrentStep"],
+            capture_output=True, text=True, timeout=3).stdout
+        return int(out.split("uint32")[1].split()[0])
+    except Exception:
+        return -1
 
 
 # ------------------------------------------------------------- connexion

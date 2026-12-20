@@ -24,6 +24,13 @@ Page {
                 onClicked: app.updateSetting("sync_enabled", checked)
             }
 
+            TextSwitch {
+                text: qsTr("Pause when the volume is at zero")
+                description: qsTr("Pauses playback after three minutes with the volume at zero.")
+                checked: app.settings.pause_when_muted !== false
+                onClicked: app.updateSetting("pause_when_muted", checked)
+            }
+
             ComboBox {
                 label: qsTr("On startup")
                 description: qsTr("The player opens the last book you listened to.")

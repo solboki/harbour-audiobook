@@ -412,6 +412,14 @@
         <translation>Lähettää kohdan tauolla, minuutin välein kuunnellessa ja sulkiessa. Ehdottaa toisen laitteen kohtaa, kun se on uudempi.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Keskeytä, kun äänenvoimakkuus on nollassa</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Keskeyttää toiston, kun äänenvoimakkuus on ollut nollassa kolme minuuttia.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Käynnistettäessä</translation>
     </message>

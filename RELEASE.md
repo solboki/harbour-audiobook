@@ -1,8 +1,8 @@
-## Audiobook 0.9.7
+## Audiobook 0.9.8
 
-### Fixed: "Delete from phone" did nothing
+### New: playback pauses when the volume stays at zero
 
-After the countdown, the book stayed on the phone and was still listed as downloaded. The removal now goes through.
+A book started by mistake with the volume at zero used to play to its end, keeping the phone awake and losing your place. Playback now pauses after three minutes at zero volume. The switch is in Settings.
 
 ### Reminder of the main features
 
@@ -11,7 +11,7 @@ Native Sailfish library, background download, player with chapters, speed and sl
 ### Installation
 
 ```
-devel-su pkcon install-local harbour-audiobook-0.9.7-1.<arch>.rpm
+devel-su pkcon install-local harbour-audiobook-0.9.8-1.<arch>.rpm
 ```
 
 All the Python modules the app needs are bundled. Requires Sailfish OS 5. Packages are provided for `aarch64`, `armv7hl` and `i486`: pick the one matching `uname -m` on your device (`armv7l` means `armv7hl`).

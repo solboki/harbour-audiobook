@@ -412,6 +412,14 @@
         <translation>Sendet die Position bei Pause, jede Minute während der Wiedergabe und beim Beenden. Bietet die Position eines anderen Geräts an, wenn sie neuer ist.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Pausieren, wenn die Lautstärke auf null steht</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Pausiert die Wiedergabe nach drei Minuten bei Lautstärke null.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Beim Start</translation>
     </message>

@@ -412,6 +412,14 @@
         <translation>Wysyła pozycję przy pauzie, co minutę podczas słuchania i przy zamykaniu. Proponuje pozycję z innego urządzenia, gdy jest nowsza.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Wstrzymaj, gdy głośność jest ustawiona na zero</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Wstrzymuje odtwarzanie po trzech minutach z głośnością ustawioną na zero.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Przy uruchomieniu</translation>
     </message>

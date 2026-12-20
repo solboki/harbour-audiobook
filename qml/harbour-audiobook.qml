@@ -325,6 +325,18 @@ ApplicationWindow {
         }
     }
 
+    Timer {   // volume reste a zero : lecture lancee par erreur, on met en pause
+        property int mutedChecks: 0
+        interval: 30000; repeat: true
+        running: app.playing && app.settings.pause_when_muted !== false
+        onRunningChanged: mutedChecks = 0
+        onTriggered: py.call("backend.media_volume", [], function(step) {
+            if (step !== 0) { mutedChecks = 0; return }
+            mutedChecks += 1
+            if (mutedChecks >= 6 && app.playing) player.pause()   // trois minutes
+        })
+    }
+
     // Livre demande depuis la voiture (Sailplay) : lu des que le moteur est pret.
     property string remoteAsin: ""
     property bool remoteRequested: false   // la voiture a choisi un livre : ne pas recharger le dernier

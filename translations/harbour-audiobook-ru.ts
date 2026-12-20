@@ -412,6 +412,14 @@
         <translation>Отправляет позицию при паузе, каждую минуту во время прослушивания и при закрытии. Предлагает позицию с другого устройства, если она новее.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Пауза при нулевой громкости</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Приостанавливает воспроизведение после трёх минут при нулевой громкости.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>При запуске</translation>
     </message>

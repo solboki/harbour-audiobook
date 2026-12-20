@@ -412,6 +412,14 @@
         <translation>Skickar positionen vid paus, varje minut under lyssning och vid avslut. Föreslår positionen från en annan enhet när den är nyare.</translation>
     </message>
     <message>
+        <source>Pause when the volume is at zero</source>
+        <translation>Pausa när volymen är noll</translation>
+    </message>
+    <message>
+        <source>Pauses playback after three minutes with the volume at zero.</source>
+        <translation>Pausar uppspelningen efter tre minuter med volymen på noll.</translation>
+    </message>
+    <message>
         <source>On startup</source>
         <translation>Vid start</translation>
     </message>

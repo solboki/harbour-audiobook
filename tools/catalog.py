@@ -5,6 +5,17 @@ Ordre des colonnes : fr, de, es, it, nl, sv, fi, pl, ru."""
 LANGS = ["fr", "de", "es", "it", "nl", "sv", "fi", "pl", "ru"]
 
 T = {
+"Pause when the volume is at zero": ["Mettre en pause quand le volume est à zéro", "Pausieren, wenn die Lautstärke auf null steht", "Pausar cuando el volumen está a cero", "Metti in pausa quando il volume è a zero", "Pauzeren wanneer het volume op nul staat", "Pausa när volymen är noll", "Keskeytä, kun äänenvoimakkuus on nollassa", "Wstrzymaj, gdy głośność jest ustawiona na zero", "Пауза при нулевой громкости"],
+"Pauses playback after three minutes with the volume at zero.": [
+  "Met la lecture en pause après trois minutes avec le volume à zéro.",
+  "Pausiert die Wiedergabe nach drei Minuten bei Lautstärke null.",
+  "Pausa la reproducción tras tres minutos con el volumen a cero.",
+  "Mette in pausa la riproduzione dopo tre minuti con il volume a zero.",
+  "Pauzeert het afspelen na drie minuten met het volume op nul.",
+  "Pausar uppspelningen efter tre minuter med volymen på noll.",
+  "Keskeyttää toiston, kun äänenvoimakkuus on ollut nollassa kolme minuuttia.",
+  "Wstrzymuje odtwarzanie po trzech minutach z głośnością ustawioną na zero.",
+  "Приостанавливает воспроизведение после трёх минут при нулевой громкости."],
 "Audible sign-in has expired: your position is no longer synced. Tap here, then sign out and sign in again.": [
   "La connexion à Audible a expiré : votre position n'est plus synchronisée. Touchez ici, puis déconnectez-vous et reconnectez-vous.",
   "Die Audible-Anmeldung ist abgelaufen: Ihre Position wird nicht mehr synchronisiert. Tippen Sie hier, melden Sie sich dann ab und wieder an.",
